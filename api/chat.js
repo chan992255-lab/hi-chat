@@ -132,7 +132,7 @@ function deltaText(payload) {
   return typeof value === 'string' ? value : '';
 }
 
-async function streamUpstream({ url, model, messages, temperature, signal, onText }) {
+async function streamUpstream({ url, model, messages, temperature, signal, onText, state }) {
   const controller = new AbortController();
   const onAbort = () => controller.abort();
   signal.addEventListener('abort', onAbort);
@@ -165,6 +165,7 @@ async function streamUpstream({ url, model, messages, temperature, signal, onTex
       const content = data?.choices?.[0]?.message?.content;
       if (typeof content === 'string' && content.trim()) {
         onText(content);
+        state.finishReason = data?.choices?.[0]?.finish_reason || 'stop';
         return;
       }
       throw new Error('empty');
@@ -192,15 +193,28 @@ async function streamUpstream({ url, model, messages, temperature, signal, onTex
           produced = true;
           onText(text);
         }
+        try {
+          const reason = JSON.parse(payload)?.choices?.[0]?.finish_reason;
+          if (reason) state.finishReason = reason;
+        } catch {
+          /* not json */
+        }
       }
     }
 
     const tail = buffer.trim();
     if (tail.startsWith('data:')) {
-      const text = deltaText(tail.slice(5).trim());
+      const payload = tail.slice(5).trim();
+      const text = deltaText(payload);
       if (text) {
         produced = true;
         onText(text);
+      }
+      try {
+        const reason = JSON.parse(payload)?.choices?.[0]?.finish_reason;
+        if (reason) state.finishReason = reason;
+      } catch {
+        /* not json */
       }
     }
 
@@ -292,6 +306,7 @@ export default async function handler(req, res) {
 
     candidates.forEach((candidate, index) => {
       (async () => {
+        const state = { finishReason: '' };
         try {
           if (candidate.delay) await sleep(candidate.delay);
           if (settled || winner !== -1) return;
@@ -302,6 +317,7 @@ export default async function handler(req, res) {
             messages,
             temperature,
             signal: controllers[index].signal,
+            state,
             onText: (text) => {
               if (settled) return;
               if (winner === -1) {
@@ -326,7 +342,14 @@ export default async function handler(req, res) {
             },
           });
 
-          if (winner === index) finish();
+          if (winner === index) {
+            if (!state.finishReason && !settled) {
+              res.write(
+                '\n\n---\n\n_응답이 중간에 끊겼어요. ‘다시 생성’을 눌러 이어서 받아보세요._',
+              );
+            }
+            finish();
+          }
         } catch {
           /* this candidate is out; others may still answer */
         } finally {
