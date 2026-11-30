@@ -1,0 +1,211 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: #212121;
+  --panel: #171717;
+  --surface: #2f2f2f;
+  --surface-2: #383838;
+  --line: rgba(255, 255, 255, 0.09);
+  --ink: #ececec;
+  --dim: #b9b9b9;
+  --muted: #8e8e8e;
+  --send-bg: #ffffff;
+  --send-fg: #0d0d0d;
+  --code-bg: #0e0e0e;
+  --user-bubble: #2f2f2f;
+  --hover: rgba(255, 255, 255, 0.06);
+  --active: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #f7f7f7;
+  --surface: #f4f4f4;
+  --surface-2: #ececec;
+  --line: rgba(0, 0, 0, 0.09);
+  --ink: #0d0d0d;
+  --dim: #4f4f4f;
+  --muted: #8b8b8b;
+  --send-bg: #0d0d0d;
+  --send-fg: #ffffff;
+  --code-bg: #f6f6f6;
+  --user-bubble: #f0f0f0;
+  --hover: rgba(0, 0, 0, 0.05);
+  --active: rgba(0, 0, 0, 0.08);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  text-rendering: optimizeLegibility;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Apple SD Gothic Neo',
+    'Malgun Gothic', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: rgba(139, 123, 255, 0.35);
+}
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-2) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* markdown */
+.md p {
+  margin: 0 0 0.85rem;
+  line-height: 1.75;
+}
+.md p:last-child {
+  margin-bottom: 0;
+}
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 1.4rem 0 0.6rem;
+  letter-spacing: -0.01em;
+}
+.md h1 { font-size: 1.4rem; }
+.md h2 { font-size: 1.22rem; }
+.md h3 { font-size: 1.08rem; }
+.md h4 { font-size: 1rem; }
+.md > *:first-child { margin-top: 0; }
+.md ul,
+.md ol {
+  margin: 0 0 0.85rem;
+  padding-left: 1.35rem;
+  line-height: 1.75;
+}
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md li { margin: 0.2rem 0; }
+.md li > ul,
+.md li > ol { margin: 0.25rem 0 0.25rem; }
+.md li::marker { color: var(--muted); }
+.md blockquote {
+  margin: 0 0 0.85rem;
+  padding: 0.1rem 0 0.1rem 0.9rem;
+  border-left: 2px solid var(--line);
+  color: var(--dim);
+}
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.4rem 0;
+}
+.md a {
+  color: #6ea8ff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+html[data-theme='light'] .md a { color: #2563eb; }
+.md strong { font-weight: 650; }
+.md > table { margin-bottom: 0.9rem; }
+.md th,
+.md td {
+  border: 1px solid var(--line);
+  padding: 0.45rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+.md th {
+  background: var(--surface);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.md .inline-code {
+  background: var(--surface);
+  border-radius: 5px;
+  padding: 0.12em 0.38em;
+  font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  white-space: break-spaces;
+}
+
+.caret::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.16em;
+  border-radius: 1px;
+  background: currentColor;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.typing span {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: bob 1.2s infinite ease-in-out;
+}
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bob {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+.safe-b {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
