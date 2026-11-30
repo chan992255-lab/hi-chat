@@ -163,6 +163,13 @@ html[data-theme='light'] .md a { color: #2563eb; }
   font-weight: 600;
   white-space: nowrap;
 }
+.md .katex { font-size: 1.02em; }
+.md .katex-display {
+  margin: 0.6rem 0 0.9rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
 .md .inline-code {
   background: var(--surface);
   border-radius: 5px;

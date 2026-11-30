@@ -22,7 +22,7 @@ const CALL_TIMEOUT_MS = 75000;
 
 const MAX_MESSAGES = 24;
 const MAX_TOTAL_CHARS = 16000;
-const MAX_OUTPUT_TOKENS = 2600;
+const MAX_OUTPUT_TOKENS = 3500;
 
 const IDENTITY = `너는 'Hi'라는 이름의 AI 어시스턴트다.
 
@@ -343,10 +343,16 @@ export default async function handler(req, res) {
           });
 
           if (winner === index) {
-            if (!state.finishReason && !settled) {
-              res.write(
-                '\n\n---\n\n_응답이 중간에 끊겼어요. ‘다시 생성’을 눌러 이어서 받아보세요._',
-              );
+            if (!settled) {
+              if (!state.finishReason) {
+                res.write(
+                  '\n\n---\n\n_응답이 중간에 끊겼어요. ‘다시 생성’을 눌러 이어서 받아보세요._',
+                );
+              } else if (state.finishReason === 'length') {
+                res.write(
+                  '\n\n---\n\n_답이 길어 여기서 잘렸어요. ‘계속’이라고 보내면 이어서 설명해요._',
+                );
+              }
             }
             finish();
           }
