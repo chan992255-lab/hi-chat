@@ -1,5 +1,7 @@
 # Hi
 
+**Live:** https://chat-hi.vercel.app
+
 A fast, minimal AI chat app. React + TypeScript + Vite + Tailwind, with a small
 serverless endpoint that streams answers and a PWA manifest so it installs to the
 home screen like a native app.
