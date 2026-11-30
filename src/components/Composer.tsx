@@ -39,7 +39,7 @@ export default function Composer({
   const canSend = value.trim().length > 0 && !streaming && !disabled;
 
   return (
-    <div className="safe-b shrink-0 px-3 pt-1 sm:px-4">
+    <div className="safe-b shrink-0 px-3 pb-2 pt-1 sm:px-4 sm:pb-3">
       <div className="mx-auto w-full max-w-chat">
         <div className="relative rounded-[26px] border border-line bg-surface px-2.5 py-2 shadow-[0_1px_0_rgba(0,0,0,0.02)] focus-within:border-[var(--line)]">
           <div className="flex items-end gap-1.5">

@@ -1,8 +1,35 @@
 import { memo, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { Check, Copy } from 'lucide-react';
 import { useCopy } from '../lib/useCopy';
+
+const SANITIZE_SCHEMA = {
+  ...defaultSchema,
+  attributes: {
+    ...defaultSchema.attributes,
+    a: [...(defaultSchema.attributes?.a ?? []), 'target', 'rel'],
+  },
+};
+
+/**
+ * Small fixes applied before parsing:
+ * - `<br>` from a model is common inside table cells; rehype-raw renders it.
+ * - Korean particles glued to a closing `**` (`**'말'**를`) do not close the emphasis
+ *   under CommonMark's flanking rules, so a zero-width space is slipped in front of
+ *   the delimiter. Code fences are left untouched.
+ */
+function normalize(text: string): string {
+  return text
+    .split(/(```[\s\S]*?```|`[^`\n]+`)/g)
+    .map((part, index) => {
+      if (index % 2 === 1) return part;
+      return part.replace(/\*\*(?=[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3])/g, '\u200B**');
+    })
+    .join('');
+}
 
 const LANG_LABEL: Record<string, string> = {
   js: 'JavaScript',
@@ -78,6 +105,7 @@ function MarkdownImpl({ text }: { text: string }) {
     <div className="md text-[15px] text-ink">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA]]}
         components={{
           pre({ children }) {
             const child: any = Array.isArray(children) ? children[0] : children;
@@ -107,7 +135,7 @@ function MarkdownImpl({ text }: { text: string }) {
           },
         }}
       >
-        {text}
+        {normalize(text)}
       </ReactMarkdown>
     </div>
   );
